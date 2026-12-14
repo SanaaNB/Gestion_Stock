@@ -1,0 +1,4 @@
+{% extends "stock/base.html" %}
+{% block content %}<h2>Catégories</h2>
+<div class="row g-3"><div class="col-md-5"><div class="card card-body"><h5>Ajouter une catégorie</h5><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Ajouter</button></form></div></div>
+<div class="col-md-7"><div class="card card-body"><ul class="mb-0">{% for c in categories %}<li>{{ c.nom }} — {{ c.description }}</li>{% empty %}<li>Aucune catégorie.</li>{% endfor %}</ul></div></div></div>{% endblock %}

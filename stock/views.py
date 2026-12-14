@@ -1,0 +1,92 @@
+from django.contrib import messages
+from django.db import transaction
+from django.db.models import Sum
+from django.shortcuts import render, redirect, get_object_or_404
+from .models import Produit, Categorie, Fournisseur, MouvementStock
+from .forms import ProduitForm, CategorieForm, FournisseurForm, MouvementStockForm
+
+def dashboard(request):
+    context = {
+        "nb_produits": Produit.objects.count(),
+        "nb_categories": Categorie.objects.count(),
+        "nb_fournisseurs": Fournisseur.objects.count(),
+        "stock_faible": Produit.objects.filter(quantite__lte=models_F("seuil_alerte")),
+        "derniers_mouvements": MouvementStock.objects.select_related("produit").order_by("-date_mouvement")[:5],
+    }
+    return render(request, "stock/dashboard.html", context)
+
+# Alias F() kept separate to make the query easy to read.
+from django.db.models import F as models_F
+
+def produits(request):
+    q = request.GET.get("q", "")
+    liste = Produit.objects.select_related("categorie", "fournisseur").order_by("nom")
+    if q:
+        liste = liste.filter(nom__icontains=q) | liste.filter(reference__icontains=q)
+    return render(request, "stock/produits.html", {"produits": liste, "q": q})
+
+def produit_ajouter(request):
+    form = ProduitForm(request.POST or None)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Produit ajouté avec succès.")
+        return redirect("produits")
+    return render(request, "stock/form.html", {"form": form, "titre": "Ajouter un produit"})
+
+def produit_modifier(request, pk):
+    produit = get_object_or_404(Produit, pk=pk)
+    form = ProduitForm(request.POST or None, instance=produit)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Produit modifié.")
+        return redirect("produits")
+    return render(request, "stock/form.html", {"form": form, "titre": "Modifier le produit"})
+
+def produit_supprimer(request, pk):
+    produit = get_object_or_404(Produit, pk=pk)
+    if request.method == "POST":
+        produit.delete()
+        messages.success(request, "Produit supprimé.")
+        return redirect("produits")
+    return render(request, "stock/confirm_delete.html", {"objet": produit})
+
+def categories(request):
+    liste = Categorie.objects.all().order_by("nom")
+    form = CategorieForm(request.POST or None)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Catégorie ajoutée.")
+        return redirect("categories")
+    return render(request, "stock/categories.html", {"categories": liste, "form": form})
+
+def fournisseurs(request):
+    liste = Fournisseur.objects.all().order_by("nom")
+    form = FournisseurForm(request.POST or None)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Fournisseur ajouté.")
+        return redirect("fournisseurs")
+    return render(request, "stock/fournisseurs.html", {"fournisseurs": liste, "form": form})
+
+@transaction.atomic
+def mouvement_ajouter(request):
+    form = MouvementStockForm(request.POST or None)
+    if form.is_valid():
+        mouvement = form.save(commit=False)
+        produit = Produit.objects.select_for_update().get(pk=mouvement.produit.pk)
+        if mouvement.type_mouvement == "SORTIE" and mouvement.quantite > produit.quantite:
+            form.add_error("quantite", "Stock insuffisant pour cette sortie.")
+        else:
+            if mouvement.type_mouvement == "ENTREE":
+                produit.quantite += mouvement.quantite
+            else:
+                produit.quantite -= mouvement.quantite
+            produit.save()
+            mouvement.save()
+            messages.success(request, "Mouvement enregistré.")
+            return redirect("mouvements")
+    return render(request, "stock/form.html", {"form": form, "titre": "Ajouter un mouvement"})
+
+def mouvements(request):
+    liste = MouvementStock.objects.select_related("produit").order_by("-date_mouvement")
+    return render(request, "stock/mouvements.html", {"mouvements": liste})

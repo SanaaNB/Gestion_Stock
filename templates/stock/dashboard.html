@@ -1,0 +1,18 @@
+{% extends "stock/base.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<h2 class="mb-4">Tableau de bord</h2>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><p class="text-muted mb-1">Produits</p><h3>{{ nb_produits }}</h3></div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><p class="text-muted mb-1">Catégories</p><h3>{{ nb_categories }}</h3></div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><p class="text-muted mb-1">Fournisseurs</p><h3>{{ nb_fournisseurs }}</h3></div></div></div>
+</div>
+<div class="card shadow-sm mb-4"><div class="card-body">
+<h5>Alertes : stock faible</h5>
+{% for p in stock_faible %}<span class="badge bg-danger me-2">{{ p.nom }} ({{ p.quantite }})</span>{% empty %}<p class="text-success mb-0">Aucune alerte.</p>{% endfor %}
+</div></div>
+<div class="card shadow-sm"><div class="card-body">
+<h5>Derniers mouvements</h5>
+<ul class="mb-0">{% for m in derniers_mouvements %}<li>{{ m.date_mouvement|date:"d/m/Y H:i" }} — {{ m.get_type_mouvement_display }} : {{ m.produit.nom }} ({{ m.quantite }})</li>{% empty %}<li>Aucun mouvement.</li>{% endfor %}</ul>
+</div></div>
+{% endblock %}

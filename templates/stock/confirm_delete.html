@@ -1,0 +1,5 @@
+{% extends "stock/base.html" %}
+{% block content %}
+<h2>Supprimer le produit</h2><p>Voulez-vous vraiment supprimer « {{ objet }} » ?</p>
+<form method="post">{% csrf_token %}<button class="btn btn-danger">Confirmer</button> <a class="btn btn-secondary" href="{% url 'produits' %}">Annuler</a></form>
+{% endblock %}
