@@ -1,0 +1,56 @@
+{% extends "stock/base.html" %}
+
+{% block content %}
+
+<h2 class="mb-4">Détails du mouvement</h2>
+
+<div class="card shadow-sm">
+
+    <div class="card-body">
+
+        <p>
+            <strong>Produit :</strong>
+            {{ mouvement.produit.nom }}
+        </p>
+
+        <p>
+            <strong>Référence :</strong>
+            {{ mouvement.produit.reference }}
+        </p>
+
+        <p>
+            <strong>Type de mouvement :</strong>
+
+            {% if mouvement.type_mouvement == "ENTREE" %}
+                <span class="badge bg-success">Entrée</span>
+            {% else %}
+                <span class="badge bg-danger">Sortie</span>
+            {% endif %}
+
+        </p>
+
+        <p>
+            <strong>Quantité :</strong>
+            {{ mouvement.quantite }}
+        </p>
+
+        <p>
+            <strong>Date :</strong>
+            {{ mouvement.date_mouvement|date:"d/m/Y H:i" }}
+        </p>
+
+        <p>
+            <strong>Remarque :</strong>
+            {{ mouvement.remarque|default:"Aucune remarque" }}
+        </p>
+
+        <a href="{% url 'mouvements' %}"
+           class="btn btn-secondary">
+            Retour à l'historique
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
