@@ -7,14 +7,52 @@ from .forms import ProduitForm, CategorieForm, FournisseurForm, MouvementStockFo
 from django.db.models import Q
 
 def dashboard(request):
+    nb_produits = Produit.objects.count()
+    nb_categories = Categorie.objects.count()
+    nb_fournisseurs = Fournisseur.objects.count()
+    # Produits en stock faible
+    stock_faible = Produit.objects.filter(
+        quantite__gt=0,
+        quantite__lte=models_F("seuil_alerte")
+    )
+    # Produits en rupture
+    nb_rupture = Produit.objects.filter(
+        quantite=0
+    ).count()
+    # Valeur totale du stock
+    valeur_stock = Produit.objects.aggregate(
+        total=Sum(
+            models_F("prix_achat") * models_F("quantite")
+        )
+    )["total"] or 0
+    # Statistiques des mouvements
+    total_entrees = MouvementStock.objects.filter(
+        type_mouvement="ENTREE"
+    ).aggregate(
+        total=Sum("quantite")
+    )["total"] or 0
+    total_sorties = MouvementStock.objects.filter(
+        type_mouvement="SORTIE"
+    ).aggregate(
+        total=Sum("quantite")
+    )["total"] or 0
+    nb_mouvements = MouvementStock.objects.count()
+    derniers_mouvements = MouvementStock.objects.select_related(
+        "produit"
+    ).order_by("-date_mouvement")[:5]
     context = {
-        "nb_produits": Produit.objects.count(),
-        "nb_categories": Categorie.objects.count(),
-        "nb_fournisseurs": Fournisseur.objects.count(),
-        "stock_faible": Produit.objects.filter(quantite__lte=models_F("seuil_alerte")),
-        "derniers_mouvements": MouvementStock.objects.select_related("produit").order_by("-date_mouvement")[:5],
+        "nb_produits": nb_produits,
+        "nb_categories": nb_categories,
+        "nb_fournisseurs": nb_fournisseurs,
+        "stock_faible": stock_faible,
+        "nb_rupture": nb_rupture,
+        "valeur_stock": valeur_stock,
+        "total_entrees": total_entrees,
+        "total_sorties": total_sorties,
+        "nb_mouvements": nb_mouvements,
+        "derniers_mouvements": derniers_mouvements,
     }
-    return render(request, "stock/dashboard.html", context)
+    return render(request,"stock/dashboard.html",context)
 
 # Alias F() kept separate to make the query easy to read.
 from django.db.models import F as models_F
