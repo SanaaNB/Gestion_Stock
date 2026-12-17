@@ -136,3 +136,32 @@ def mouvement_ajouter(request):
 def mouvements(request):
     liste = MouvementStock.objects.select_related("produit").order_by("-date_mouvement")
     return render(request, "stock/mouvements.html", {"mouvements": liste})
+
+
+def alertes(request):
+    etat = request.GET.get("etat", "tous")
+    liste = Produit.objects.select_related(
+        "categorie",
+        "fournisseur"
+    ).filter(
+        quantite__lte=models_F("seuil_alerte")
+    ).order_by("quantite")
+    if etat == "rupture":
+        liste = liste.filter(quantite=0)
+    elif etat == "faible":
+        liste = liste.filter(
+            quantite__gt=0
+        )
+    context = {
+        "produits": liste,
+        "etat": etat,
+        "nombre_alertes": liste.count(),
+        "nombre_rupture": Produit.objects.filter(
+            quantite=0
+        ).count(),
+        "nombre_faible": Produit.objects.filter(
+            quantite__gt=0,
+            quantite__lte=models_F("seuil_alerte")
+        ).count(),
+    }
+    return render(request,"stock/alertes.html",context)

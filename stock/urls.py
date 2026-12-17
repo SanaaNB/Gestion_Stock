@@ -16,4 +16,5 @@ urlpatterns = [
     path("fournisseurs/", views.fournisseurs, name="fournisseurs"),
     path("mouvements/", views.mouvements, name="mouvements"),
     path("mouvements/ajouter/", views.mouvement_ajouter, name="mouvement_ajouter"),
+    path("alertes/",views.alertes,name="alertes"),
 ]
