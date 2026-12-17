@@ -5,6 +5,15 @@ class ProduitForm(forms.ModelForm):
     class Meta:
         model = Produit
         fields = ["nom","reference","categorie","fournisseur","prix_achat","quantite","seuil_alerte"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            if isinstance(field.widget, forms.Select):
+                field.widget.attrs.update({"class": "form-select"})
+            else:
+                field.widget.attrs.update({"class": "form-control"})
+                
     def clean_nom(self):
         nom = self.cleaned_data.get("nom")
         if not nom or not nom.strip():
