@@ -15,6 +15,7 @@
       <a class="nav-link text-white" href="{% url 'categories' %}">Catégories</a>
       <a class="nav-link text-white" href="{% url 'fournisseurs' %}">Fournisseurs</a>
       <a class="nav-link text-white" href="{% url 'mouvements' %}">Mouvements</a>
+      <a class="nav-link text-white" href="{% url 'alertes' %}">Alertes</a>
       {% if user.is_authenticated %}
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-light mt-1">Déconnexion</button></form>
       {% else %}
