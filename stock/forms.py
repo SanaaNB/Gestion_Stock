@@ -13,7 +13,7 @@ class ProduitForm(forms.ModelForm):
                 field.widget.attrs.update({"class": "form-select"})
             else:
                 field.widget.attrs.update({"class": "form-control"})
-                
+
     def clean_nom(self):
         nom = self.cleaned_data.get("nom")
         if not nom or not nom.strip():
@@ -50,6 +50,31 @@ class CategorieForm(forms.ModelForm):
     class Meta:
         model = Categorie
         fields = ["nom", "description"]
+        labels = {
+            "nom": "Nom de la catégorie",
+            "description": "Description",
+        }
+        widgets = {
+            "nom": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Ex. Informatique"
+            }),
+            "description": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 3,
+                "placeholder": "Description de la catégorie"
+            }),
+        }
+    def clean_nom(self):
+        nom = self.cleaned_data.get("nom", "").strip()
+        if not nom:
+            raise forms.ValidationError("Le nom de la catégorie est obligatoire.")
+        categories = Categorie.objects.filter(nom__iexact=nom)
+        if self.instance.pk:
+            categories = categories.exclude(pk=self.instance.pk)
+        if categories.exists():
+            raise forms.ValidationError("Cette catégorie existe déjà.")
+        return nom
 
 class FournisseurForm(forms.ModelForm):
     class Meta:

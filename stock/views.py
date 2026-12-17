@@ -62,13 +62,48 @@ def produit_supprimer(request, pk):
     return render(request, "stock/confirm_delete.html", {"objet": produit})
 
 def categories(request):
+    q = request.GET.get("q", "").strip()
     liste = Categorie.objects.all().order_by("nom")
-    form = CategorieForm(request.POST or None)
+    if q:
+        liste = liste.filter(
+            Q(nom__icontains=q) |
+            Q(description__icontains=q)
+        )
+    form = CategorieForm()
+    if request.method == "POST":
+        form = CategorieForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request,"Catégorie ajoutée avec succès.")
+            return redirect("categories")
+    context = {
+        "categories": liste,
+        "form": form,
+        "q": q,
+        "nombre_categories": liste.count()
+    }
+    return render(request,"stock/categories.html",context)
+
+
+def categorie_modifier(request, pk):
+    categorie = get_object_or_404(Categorie, pk=pk)
+    form = CategorieForm(
+        request.POST or None,
+        instance=categorie
+    )
     if form.is_valid():
         form.save()
-        messages.success(request, "Catégorie ajoutée.")
+        messages.success(request,"Catégorie modifiée avec succès.")
         return redirect("categories")
-    return render(request, "stock/categories.html", {"categories": liste, "form": form})
+    return render(request,"stock/categorie_form.html",{"form": form,"titre": "Modifier une catégorie"})
+
+def categorie_supprimer(request, pk):
+    categorie = get_object_or_404(Categorie, pk=pk)
+    if request.method == "POST":
+        categorie.delete()
+        messages.success(request,"Catégorie supprimée avec succès.")
+        return redirect("categories")
+    return render(request,"stock/categorie_confirm_delete.html",{"objet": categorie})
 
 def fournisseurs(request):
     liste = Fournisseur.objects.all().order_by("nom")
