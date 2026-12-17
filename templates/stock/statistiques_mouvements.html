@@ -1,0 +1,85 @@
+{% extends "stock/base.html" %}
+
+{% block content %}
+
+<h2 class="mb-4">Statistiques des mouvements</h2>
+
+<div class="row g-3">
+
+    <div class="col-md-6">
+
+        <div class="card shadow-sm border-success">
+
+            <div class="card-body">
+
+                <h5 class="text-success">
+                    Entrées de stock
+                </h5>
+
+                <h2>{{ entrees }}</h2>
+
+                <p class="text-muted">
+                    Quantité totale des entrées
+                </p>
+
+                <p>
+                    Nombre d'opérations :
+                    <strong>{{ nombre_entrees }}</strong>
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <div class="card shadow-sm border-danger">
+
+            <div class="card-body">
+
+                <h5 class="text-danger">
+                    Sorties de stock
+                </h5>
+
+                <h2>{{ sorties }}</h2>
+
+                <p class="text-muted">
+                    Quantité totale des sorties
+                </p>
+
+                <p>
+                    Nombre d'opérations :
+                    <strong>{{ nombre_sorties }}</strong>
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card shadow-sm mt-4">
+
+    <div class="card-body">
+
+        <h5>Bilan des mouvements</h5>
+
+        <p>
+            Différence entre les entrées et les sorties :
+            <strong>{{ difference }}</strong>
+        </p>
+
+        <a href="{% url 'mouvements' %}"
+           class="btn btn-secondary">
+            Retour
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

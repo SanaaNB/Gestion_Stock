@@ -77,6 +77,49 @@ class FournisseurForm(forms.ModelForm):
 
     
 class MouvementStockForm(forms.ModelForm):
+
     class Meta:
         model = MouvementStock
-        fields = ["produit", "type_mouvement", "quantite", "remarque"]
+        fields = [
+            "produit",
+            "type_mouvement",
+            "quantite",
+            "remarque"
+        ]
+
+        labels = {
+            "produit": "Produit",
+            "type_mouvement": "Type de mouvement",
+            "quantite": "Quantité",
+            "remarque": "Remarque",
+        }
+
+        widgets = {
+            "produit": forms.Select(attrs={
+                "class": "form-select"
+            }),
+
+            "type_mouvement": forms.Select(attrs={
+                "class": "form-select"
+            }),
+
+            "quantite": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "1"
+            }),
+
+            "remarque": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Remarque facultative"
+            }),
+        }
+
+    def clean_quantite(self):
+        quantite = self.cleaned_data.get("quantite")
+
+        if quantite is None or quantite <= 0:
+            raise forms.ValidationError(
+                "La quantité doit être supérieure à zéro."
+            )
+
+        return quantite
