@@ -1,0 +1,39 @@
+{% extends "stock/base.html" %}
+
+{% block content %}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <h2 class="text-danger">
+            Supprimer une catégorie
+        </h2>
+
+        <p>
+            Voulez-vous vraiment supprimer :
+            <strong>{{ objet.nom }}</strong> ?
+        </p>
+
+        <p class="text-muted">
+            Les produits associés ne seront pas supprimés.
+        </p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-danger">
+                Confirmer la suppression
+            </button>
+
+            <a href="{% url 'categories' %}"
+               class="btn btn-secondary">
+                Annuler
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}
