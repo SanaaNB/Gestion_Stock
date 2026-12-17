@@ -4,6 +4,7 @@ from django.db.models import Sum
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Produit, Categorie, Fournisseur, MouvementStock
 from .forms import ProduitForm, CategorieForm, FournisseurForm, MouvementStockForm
+from django.db.models import Q
 
 def dashboard(request):
     context = {
@@ -19,11 +20,21 @@ def dashboard(request):
 from django.db.models import F as models_F
 
 def produits(request):
-    q = request.GET.get("q", "")
-    liste = Produit.objects.select_related("categorie", "fournisseur").order_by("nom")
+    q = request.GET.get("q", "").strip()
+    liste = Produit.objects.select_related("categorie","fournisseur").order_by("nom")
     if q:
-        liste = liste.filter(nom__icontains=q) | liste.filter(reference__icontains=q)
-    return render(request, "stock/produits.html", {"produits": liste, "q": q})
+        liste = liste.filter(
+            Q(nom__icontains=q) |
+            Q(reference__icontains=q) |
+            Q(categorie__nom__icontains=q) |
+            Q(fournisseur__nom__icontains=q)
+        )
+    context = {
+        "produits": liste,
+        "q": q,
+        "nombre_produits": liste.count()
+    }
+    return render(request, "stock/produits.html", context)
 
 def produit_ajouter(request):
     form = ProduitForm(request.POST or None)
