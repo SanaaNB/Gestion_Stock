@@ -1,4 +1,150 @@
 {% extends "stock/base.html" %}
-{% block content %}<h2>Catégories</h2>
-<div class="row g-3"><div class="col-md-5"><div class="card card-body"><h5>Ajouter une catégorie</h5><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Ajouter</button></form></div></div>
-<div class="col-md-7"><div class="card card-body"><ul class="mb-0">{% for c in categories %}<li>{{ c.nom }} — {{ c.description }}</li>{% empty %}<li>Aucune catégorie.</li>{% endfor %}</ul></div></div></div>{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">Gestion des catégories</h2>
+
+<div class="row g-3">
+
+    <!-- Ajouter une catégorie -->
+    <div class="col-md-4">
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <h5>Ajouter une catégorie</h5>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    {% for field in form %}
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    {% endfor %}
+
+                    <button class="btn btn-primary">
+                        Ajouter
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Liste des catégories -->
+    <div class="col-md-8">
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <h5>Liste des catégories</h5>
+
+                <form method="GET" class="d-flex gap-2 mb-3">
+
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control"
+                        placeholder="Rechercher une catégorie..."
+                        value="{{ q }}"
+                    >
+
+                    <button class="btn btn-primary">
+                        Rechercher
+                    </button>
+
+                    {% if q %}
+                    <a href="{% url 'categories' %}"
+                       class="btn btn-secondary">
+                        Réinitialiser
+                    </a>
+                    {% endif %}
+
+                </form>
+
+                <p>
+                    Nombre de résultats :
+                    <strong>{{ nombre_categories }}</strong>
+                </p>
+
+                <div class="table-responsive">
+
+                    <table class="table table-striped">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Nom</th>
+                                <th>Description</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for c in categories %}
+
+                            <tr>
+                                <td>{{ c.nom }}</td>
+
+                                <td>
+                                    {{ c.description|default:"-" }}
+                                </td>
+
+                                <td>
+
+                                    <a
+                                        href="{% url 'categorie_modifier' c.pk %}"
+                                        class="btn btn-sm btn-outline-primary">
+                                        Modifier
+                                    </a>
+
+                                    <a
+                                        href="{% url 'categorie_supprimer' c.pk %}"
+                                        class="btn btn-sm btn-outline-danger">
+                                        Supprimer
+                                    </a>
+
+                                </td>
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="3" class="text-center">
+                                    Aucune catégorie trouvée.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

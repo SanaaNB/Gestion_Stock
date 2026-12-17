@@ -1,18 +1,221 @@
 {% extends "stock/base.html" %}
+
 {% block title %}Tableau de bord{% endblock %}
+
 {% block content %}
+
 <h2 class="mb-4">Tableau de bord</h2>
+
+<!-- Statistiques générales -->
 <div class="row g-3 mb-4">
-  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><p class="text-muted mb-1">Produits</p><h3>{{ nb_produits }}</h3></div></div></div>
-  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><p class="text-muted mb-1">Catégories</p><h3>{{ nb_categories }}</h3></div></div></div>
-  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><p class="text-muted mb-1">Fournisseurs</p><h3>{{ nb_fournisseurs }}</h3></div></div></div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="text-muted">Produits</p>
+                <h3>{{ nb_produits }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="text-muted">Catégories</p>
+                <h3>{{ nb_categories }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="text-muted">Fournisseurs</p>
+                <h3>{{ nb_fournisseurs }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="text-muted">Mouvements</p>
+                <h3>{{ nb_mouvements }}</h3>
+            </div>
+        </div>
+    </div>
+
 </div>
-<div class="card shadow-sm mb-4"><div class="card-body">
-<h5>Alertes : stock faible</h5>
-{% for p in stock_faible %}<span class="badge bg-danger me-2">{{ p.nom }} ({{ p.quantite }})</span>{% empty %}<p class="text-success mb-0">Aucune alerte.</p>{% endfor %}
-</div></div>
-<div class="card shadow-sm"><div class="card-body">
-<h5>Derniers mouvements</h5>
-<ul class="mb-0">{% for m in derniers_mouvements %}<li>{{ m.date_mouvement|date:"d/m/Y H:i" }} — {{ m.get_type_mouvement_display }} : {{ m.produit.nom }} ({{ m.quantite }})</li>{% empty %}<li>Aucun mouvement.</li>{% endfor %}</ul>
-</div></div>
+
+<!-- Valeur du stock et alertes -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-primary">
+            <div class="card-body">
+                <p class="text-muted">Valeur totale du stock</p>
+                <h3 class="text-primary">
+                    {{ valeur_stock|floatformat:2 }} DH
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-warning">
+            <div class="card-body">
+                <p class="text-muted">Stock faible</p>
+                <h3 class="text-warning">
+                    {{ stock_faible.count }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body">
+                <p class="text-muted">Produits en rupture</p>
+                <h3 class="text-danger">
+                    {{ nb_rupture }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Statistiques des mouvements -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="text-muted">Quantité totale des entrées</p>
+                <h3 class="text-success">
+                    {{ total_entrees }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="text-muted">Quantité totale des sorties</p>
+                <h3 class="text-danger">
+                    {{ total_sorties }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Alertes -->
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h5>Alertes de stock</h5>
+
+            <a href="{% url 'alertes' %}"
+               class="btn btn-sm btn-outline-primary">
+                Voir toutes les alertes
+            </a>
+
+        </div>
+
+        {% for p in stock_faible %}
+
+            <span class="badge bg-warning text-dark me-2 mb-2">
+                {{ p.nom }} ({{ p.quantite }})
+            </span>
+
+        {% empty %}
+
+            <p class="text-success">
+                Aucun produit en stock faible.
+            </p>
+
+        {% endfor %}
+
+        {% if nb_rupture > 0 %}
+            <p class="text-danger mt-2 mb-0">
+                Attention : {{ nb_rupture }} produit(s) en rupture de stock.
+            </p>
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- Derniers mouvements -->
+<div class="card shadow-sm">
+
+    <div class="card-body">
+
+        <h5>Derniers mouvements</h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-striped">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Produit</th>
+                        <th>Quantité</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for m in derniers_mouvements %}
+
+                    <tr>
+                        <td>
+                            {{ m.date_mouvement|date:"d/m/Y H:i" }}
+                        </td>
+
+                        <td>
+                            {% if m.type_mouvement == "ENTREE" %}
+                                <span class="badge bg-success">
+                                    Entrée
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger">
+                                    Sortie
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ m.produit.nom }}</td>
+
+                        <td>{{ m.quantite }}</td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="4" class="text-center">
+                            Aucun mouvement.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
 {% endblock %}

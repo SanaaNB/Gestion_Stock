@@ -1,0 +1,147 @@
+{% extends "stock/base.html" %}
+
+{% block content %}
+
+<h2 class="mb-4">Alertes de stock</h2>
+
+<!-- Statistiques -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body">
+                <h6>Produits en rupture</h6>
+                <h2 class="text-danger">{{ nombre_rupture }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-warning">
+            <div class="card-body">
+                <h6>Stock faible</h6>
+                <h2 class="text-warning">{{ nombre_faible }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6>Total des alertes</h6>
+                <h2>{{ nombre_alertes }}</h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Filtrage -->
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+
+        <form method="GET" class="d-flex gap-2">
+
+            <select name="etat" class="form-select">
+
+                <option value="tous"
+                    {% if etat == "tous" %}selected{% endif %}>
+                    Toutes les alertes
+                </option>
+
+                <option value="faible"
+                    {% if etat == "faible" %}selected{% endif %}>
+                    Stock faible
+                </option>
+
+                <option value="rupture"
+                    {% if etat == "rupture" %}selected{% endif %}>
+                    Rupture de stock
+                </option>
+
+            </select>
+
+            <button class="btn btn-primary">
+                Filtrer
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- Liste -->
+<div class="card shadow-sm">
+
+    <div class="card-body">
+
+        <h5>Produits concernés</h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-striped">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Produit</th>
+                        <th>Référence</th>
+                        <th>Catégorie</th>
+                        <th>Quantité</th>
+                        <th>Seuil d'alerte</th>
+                        <th>État</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for p in produits %}
+
+                    <tr>
+
+                        <td>{{ p.nom }}</td>
+                        <td>{{ p.reference }}</td>
+                        <td>{{ p.categorie|default:"-" }}</td>
+                        <td>{{ p.quantite }}</td>
+                        <td>{{ p.seuil_alerte }}</td>
+
+                        <td>
+
+                            {% if p.quantite == 0 %}
+
+                                <span class="badge bg-danger">
+                                    Rupture de stock
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-warning text-dark">
+                                    Stock faible
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            Aucun produit en alerte.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
