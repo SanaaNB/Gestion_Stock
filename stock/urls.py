@@ -12,6 +12,12 @@ urlpatterns = [
     path("produits/<int:pk>/supprimer/", views.produit_supprimer, name="produit_supprimer"),
     path("categories/", views.categories, name="categories"),
     path("fournisseurs/", views.fournisseurs, name="fournisseurs"),
+    path("fournisseurs/<int:pk>/modifier/",views.fournisseur_modifier,name="fournisseur_modifier"),
+    path("fournisseurs/<int:pk>/supprimer/",views.fournisseur_supprimer,name="fournisseur_supprimer"),
     path("mouvements/", views.mouvements, name="mouvements"),
     path("mouvements/ajouter/", views.mouvement_ajouter, name="mouvement_ajouter"),
+    path("mouvements/<int:pk>/details/",views.mouvement_details,name="mouvement_details"),
+    path("mouvements/statistiques/",views.statistiques_mouvements,name="statistiques_mouvements"),
+    path("categories/<int:pk>/supprimer/",views.categorie_supprimer,name="categorie_supprimer"
+),
 ]
