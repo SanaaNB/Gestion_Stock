@@ -1,2 +1,13 @@
+[project]
+name = "gestion-stock"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "Django>=5.2,<6.0",
+    "gunicorn",
+    "whitenoise",
+    "dj-database-url",
+    "psycopg2-binary",
+]
 [tool.vercel.scripts]
 build = "python manage.py migrate"
